@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h1>❌ Order Failed</h1>
+
+<p>Sorry! Not enough stock for:</p>
+
+<h2>{{ product.product_name }}</h2>
+
+<p>Available Stock: {{ product.stock }}</p>
+
+<a href="/">Go Back</a>
+
+{% endblock %}

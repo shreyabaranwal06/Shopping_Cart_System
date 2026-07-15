@@ -1,0 +1,277 @@
+{% extends 'base.html' %}
+
+{% block title %}My Orders{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2 class="fw-bold mb-4">
+        📦 My Orders
+    </h2>
+
+    {% for order in orders %}
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="row g-0">
+
+            <!-- Product Image -->
+            <div class="col-md-3 text-center p-3">
+
+                {% if order.product_image %}
+                <img src="{{ order.product_image.url }}"
+                     class="img-fluid rounded"
+                     style="height:170px;width:170px;object-fit:cover;">
+                {% endif %}
+
+            </div>
+
+            <!-- Product Details -->
+            <div class="col-md-6">
+
+                <div class="card-body">
+
+                    <h5 class="fw-bold">
+                        {{ order.product_name }}
+                    </h5>
+
+                    <p class="mb-1">
+                        <small class="text-muted">
+                            Order ID :
+                        </small>
+                        #{{ order.id }}
+                    </p>
+
+                    <p class="mb-1">
+                        <small class="text-muted">
+                            Quantity :
+                        </small>
+                        {{ order.quantity }}
+                    </p>
+
+                    <p class="mb-1">
+                        <small class="text-muted">
+                            Total :
+                        </small>
+
+                        <span class="fw-bold text-success">
+                            ₹{{ order.total_price }}
+                        </span>
+                    </p>
+
+                    <p class="mb-1">
+                        <small class="text-muted">
+                            Payment :
+                        </small>
+
+                        {{ order.payment_method }}
+                    </p>
+
+                    <p class="mb-3">
+                        <small class="text-muted">
+                            Ordered On :
+                        </small>
+
+                        {{ order.created_at|date:"d M Y" }}
+                    </p>
+
+                    {% if order.status == "Placed" %}
+
+                    <span class="badge bg-primary">
+                        Order Placed
+                    </span>
+
+                    {% elif order.status == "Shipped" %}
+
+                    <span class="badge bg-info">
+                        🚚 Shipped
+                    </span>
+
+                    {% elif order.status == "Out for Delivery" %}
+
+                    <span class="badge bg-warning text-dark">
+                        🚛 Out for Delivery
+                    </span>
+
+                    {% elif order.status == "Delivered" %}
+
+                    <span class="badge bg-success">
+                        ✅ Delivered
+                    </span>
+
+                    {% elif order.status == "Cancelled" %}
+
+                    <span class="badge bg-danger">
+                        ❌ Cancelled
+                    </span>
+
+                    {% endif %}
+
+                    <hr>
+
+                    <!-- Progress Bar -->
+
+                    <div class="progress mb-3" style="height:8px;">
+
+                        {% if order.status == "Placed" %}
+
+                        <div class="progress-bar bg-primary"
+                             style="width:25%"></div>
+
+                        {% elif order.status == "Shipped" %}
+
+                        <div class="progress-bar bg-info"
+                             style="width:50%"></div>
+
+                        {% elif order.status == "Out for Delivery" %}
+
+                        <div class="progress-bar bg-warning"
+                             style="width:75%"></div>
+
+                        {% elif order.status == "Delivered" %}
+
+                        <div class="progress-bar bg-success"
+                             style="width:100%"></div>
+
+                        {% elif order.status == "Cancelled" %}
+
+                        <div class="progress-bar bg-danger"
+                             style="width:100%"></div>
+
+                        {% endif %}
+
+                    </div>
+
+                    <div class="row text-center small">
+
+                                          <div class="col">
+                            {% if order.status == "Placed" or order.status == "Shipped" or order.status == "Out for Delivery" or order.status == "Delivered" %}
+                                ✅
+                            {% else %}
+                                ⚪
+                            {% endif %}
+                            <br>Placed
+                        </div>
+
+                        <div class="col">
+                            {% if order.status == "Shipped" or order.status == "Out for Delivery" or order.status == "Delivered" %}
+                                ✅
+                            {% else %}
+                                ⚪
+                            {% endif %}
+                            <br>Shipped
+                        </div>
+
+                        <div class="col">
+                            {% if order.status == "Out for Delivery" or order.status == "Delivered" %}
+                                ✅
+                            {% else %}
+                                ⚪
+                            {% endif %}
+                            <br>Out for Delivery
+                        </div>
+
+                        <div class="col">
+                            {% if order.status == "Delivered" %}
+                                ✅
+                            {% else %}
+                                ⚪
+                            {% endif %}
+                            <br>Delivered
+                        </div>
+
+                    </div>
+
+                 {% if order.status == "Placed" %}
+
+<p class="text-primary fw-bold mt-3">
+    📦 Your order has been placed successfully.
+</p>
+
+{% elif order.status == "Shipped" %}
+
+<p class="text-info fw-bold mt-3">
+    🚚 Your order has been shipped.
+</p>
+
+{% elif order.status == "Out for Delivery" %}
+
+<p class="text-warning fw-bold mt-3">
+    🚛 Your order is out for delivery.
+</p>
+
+{% elif order.status == "Delivered" %}
+
+<p class="text-success fw-bold mt-3">
+    ✅ Your order has been delivered successfully.
+</p>
+
+{% elif order.status == "Cancelled" %}
+
+<p class="text-danger fw-bold mt-3">
+    ❌ This order has been cancelled.
+</p>
+
+{% endif %}  
+
+                </div>
+
+            </div>
+
+            <!-- Buttons -->
+            <div class="col-md-3">
+
+                <div class="p-3">
+
+                    <a href="{% url 'invoice' order.id %}"
+                       class="btn btn-primary w-100 mb-2">
+                        📄 Download Invoice
+                    </a>
+
+                    {% if order.status == "Delivered" or order.status == "Cancelled" %}
+
+<a href="{% url 'delete_order' order.id %}"
+   class="btn btn-outline-danger w-100 mt-2"
+   onclick="return confirm('Are you sure you want to remove this order?')">
+
+    🗑 Remove Order
+
+</a>
+
+{% endif %}
+
+                    {% if order.status == "Placed" %}
+                    <a href="{% url 'cancel_order' order.id %}"
+                       class="btn btn-danger w-100">
+                        ❌ Cancel Order
+                    </a>
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {% empty %}
+
+    <div class="text-center mt-5">
+
+        <h1>📦</h1>
+
+        <h4>No Orders Found</h4>
+
+        <a href="/" class="btn btn-warning mt-3">
+            Continue Shopping
+        </a>
+
+    </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}      

@@ -1,0 +1,300 @@
+{% extends 'base.html' %}
+
+{% block title %}Checkout{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2 class="fw-bold mb-4">
+        🛍  Checkout
+    </h2>
+
+    <!-- Delivery Address -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+
+            <h5 class="mb-0">
+                📍 Delivery Address
+            </h5>
+
+            <a href="{% url 'my_profile' %}"
+               class="btn btn-light btn-sm">
+                ✏ Edit
+            </a>
+
+        </div>
+
+        <div class="card-body">
+
+            <h5 class="fw-bold">
+                {{ request.user.username }}
+            </h5>
+
+            <p class="mb-1">
+                📞 {{ request.user.profile.phone }}
+            </p>
+
+            <p class="mb-1">
+                🏠 {{ request.user.profile.address }}
+            </p>
+
+            <p class="mb-0">
+                📍 {{ request.user.profile.city }} -
+                {{ request.user.profile.pincode }}
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- Products -->
+
+    {% for product in products %}
+
+    <div class="card shadow-sm border-0 mb-3">
+
+        <div class="row g-0">
+
+            <div class="col-md-3 text-center p-3">
+
+                {% if product.image %}
+                <img src="{{ product.image.url }}"
+                     class="img-fluid rounded"
+                     style="height:150px;width:150px;object-fit:cover;">
+                {% endif %}
+
+            </div>
+
+            <div class="col-md-9">
+
+                <div class="card-body">
+
+                    <h5 class="fw-bold">
+                        {{ product.product_name }}
+                    </h5>
+
+                    <p class="mb-1">
+                        Quantity :
+                        <b>{{ product.qty }}</b>
+                    </p>
+
+                    <p class="mb-1">
+                        Price :
+                        <span class="text-success fw-bold">
+                            ₹{{ product.price }}
+                        </span>
+                    </p>
+
+                    <p class="mb-0">
+                        Total :
+                        <span class="text-primary fw-bold">
+                            ₹{{ product.total_price }}
+                        </span>
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {% endfor %}
+
+    <!-- Coupon -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-body">
+
+            <h5 class="fw-bold">
+                🎟 Apply Coupon
+            </h5>
+
+            <form method="POST" action="{% url 'checkout' %}">
+
+                {% csrf_token %}
+
+                <div class="input-group">
+
+                    <input type="text"
+                           name="coupon"
+                           class="form-control"
+                           placeholder="Enter Coupon Code">
+
+                    <button class="btn btn-primary">
+                        Apply
+                    </button>
+
+                </div>
+
+            </form>
+
+            {% if coupon_message %}
+            <p class="mt-2 text-success fw-bold">
+                {{ coupon_message }}
+            </p>
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    <!-- Price Details -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-header bg-dark text-white">
+
+            <h5 class="mb-0">
+                💰 Price Details
+            </h5>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="d-flex justify-content-between mb-2">
+
+                <span>Subtotal</span>
+
+                <b>₹{{ total }}</b>
+
+            </div>
+
+            <div class="d-flex justify-content-between mb-2 text-success">
+
+                <span>Discount</span>
+
+                <b>- ₹{{ discount }}</b>
+
+            </div>
+
+            <div class="d-flex justify-content-between mb-2">
+
+                <span>Delivery Charges</span>
+
+                <span class="text-success">
+                    FREE
+                </span>
+
+            </div>
+
+            <hr>
+
+            <div class="d-flex justify-content-between">
+
+                <h5 class="fw-bold">
+                    Final Amount
+                </h5>
+
+                <h5 class="fw-bold text-primary">
+                    ₹{{ final_total }}
+                </h5>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Payment -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-header bg-success text-white">
+
+            <h5 class="mb-0">
+                💳 Payment Method
+            </h5>
+
+        </div>
+
+        <div class="card-body">
+
+            <form action="{% url 'place_order' %}" method="post">
+
+                {% csrf_token %}
+
+                <div class="form-check">
+
+                    <input class="form-check-input"
+                           type="radio"
+                           name="payment_method"
+                           value="COD"
+                           checked>
+
+                    <label class="form-check-label">
+                        Cash on Delivery (COD)
+                    </label>
+
+                </div>
+
+                <div class="form-check mt-2">
+
+                    <input class="form-check-input"
+                           type="radio"
+                           name="payment_method"
+                           value="ONLINE">
+
+                    <label class="form-check-label">
+                        Online Payment (Coming Soon)
+                    </label>
+
+                </div>
+
+                <button class="btn btn-success w-100 mt-4 fw-bold py-2">
+
+                    ✅ Place Order
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <!-- Trust Section -->
+
+    <div class="row text-center mb-4">
+
+        <div class="col-md-4">
+
+            <h5>🔒</h5>
+
+            <p class="small">
+                Secure Checkout
+            </p>
+
+        </div>
+
+        <div class="col-md-4">
+
+            <h5>🚚</h5>
+
+            <p class="small">
+                Fast Delivery
+            </p>
+
+        </div>
+
+        <div class="col-md-4">
+
+            <h5>↩</h5>
+
+            <p class="small">
+                Easy Returns
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
